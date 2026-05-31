@@ -65,14 +65,14 @@ import {
 } from 'vue'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
-import { onLoad,onShow,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
+import { onLoad,onShow,onPullDownRefresh,onReachBottom,onTabItemTap } from '@dcloudio/uni-app'
 import { formatDateTime } from '@/utils/util'
 import {
   orderGetOrders
 } from '@/api/order'
 import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
-const { isLogin } = storeToRefs(main)
+const { isLogin, isMerchantWorkspace } = storeToRefs(main)
 const title = ref('我的订单')
 
 const page = ref(1)
@@ -114,6 +114,11 @@ onLoad(() => {
 })
 onShow(() => {
 	requireWorkspaceAccess('/pages/order/order')
+})
+onTabItemTap(() => {
+	if (isMerchantWorkspace.value) {
+		requireWorkspaceAccess('/pages/order/order')
+	}
 })
 onPullDownRefresh(() => {
 	 getOrders(false)

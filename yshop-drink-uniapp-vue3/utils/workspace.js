@@ -5,7 +5,7 @@ export const WORKSPACE_ROLE_MERCHANT = 'merchant'
 
 export const workspaceConfig = {
   [WORKSPACE_ROLE_CUSTOMER]: {
-    defaultPage: '/pages/order/order',
+    defaultPage: '/pages/index/index',
     allowedRoutes: [
       '/pages/index/index',
       '/pages/order/order',
@@ -56,9 +56,10 @@ export function redirectByRole(role) {
   uni.switchTab({ url })
 }
 
-export function requireWorkspaceAccess(routePath) {
+export function requireWorkspaceAccess(routePath, options = {}) {
   const main = useMainStore()
   const path = routePath || getCurrentRoutePath()
+  const { silent = false } = options
 
   if (!main.hasWorkspaceSession) {
     uni.redirectTo({ url: '/pages/components/pages/login/login' })
@@ -72,6 +73,13 @@ export function requireWorkspaceAccess(routePath) {
   }
 
   if (!config.allowedRoutes.includes(path)) {
+    if (!silent && main.workspaceRole === WORKSPACE_ROLE_MERCHANT) {
+      uni.showToast({
+        title: '商家工作台暂不开放订单页',
+        icon: 'none',
+        duration: 2000,
+      })
+    }
     redirectByRole(main.workspaceRole)
     return false
   }

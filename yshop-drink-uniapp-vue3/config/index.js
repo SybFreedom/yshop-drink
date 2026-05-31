@@ -1,8 +1,10 @@
-export const VUE_APP_API_URL = 'http://localhost:48081/app-api'
-//export const VUE_APP_API_URL = 'https://apidc.yixiang.co/app-api'
+let apiUrl = 'http://localhost:48081/app-api'
+
+export const VUE_APP_API_URL = apiUrl
+export const VUE_APP_ADMIN_URL = apiUrl.replace('/app-api', '/admin-api')
 export const VUE_APP_RESOURCES_URL = 'https://h5.yixiang.co/static'
 export const VUE_APP_UPLOAD_URL = VUE_APP_API_URL + '/infra/file/upload'
-export const APP_ID = 'wxdbdbc123c8c30b45'
+export const APP_ID = 'wxc3c9b50ed9de2111'
 
 const orderListStatus = {}
 

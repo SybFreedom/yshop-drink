@@ -238,7 +238,7 @@ const loginSuccess = (role) => {
 	});
 	setTimeout(function() {
 		uni.reLaunch({
-			url: role === 'merchant' ? '/pages/index/index' : '/pages/order/order'
+			url: '/pages/index/index'
 		})
 	}, 800);
 }

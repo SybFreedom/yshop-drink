@@ -1,4 +1,5 @@
 import api from './api'
+import { VUE_APP_ADMIN_URL } from '@/config'
 
 /**
  * 使用手机 + 验证码登录
@@ -11,7 +12,9 @@ export function userLogin(data) {
  * 商家移动工作台账号密码登录
  */
 export function merchantLogin(data) {
-  return api.post('/system/auth/merchant-mobile-login', data, { login: false })
+  return api.post(`${VUE_APP_ADMIN_URL}/system/auth/merchant-mobile-login`, data, {
+    login: false,
+  })
 }
 
 /**
