@@ -32,6 +32,10 @@
 					</view>
 				</view>
 				<view class="mine-section">
+					<view class="mine-cell mine-cell--link" @tap="goCustomers">
+						<text>客户管理</text>
+						<text class="iconfont iconarrow-right"></text>
+					</view>
 					<view class="mine-cell mine-cell--link" @tap="logout">
 						<text>退出登录</text>
 						<text class="iconfont iconarrow-right"></text>
@@ -121,6 +125,10 @@ const goProfile = () => {
 
 const logout = () => {
 	uni.navigateTo({ url: '/pages/components/pages/login/logout' })
+}
+
+const goCustomers = () => {
+	uni.navigateTo({ url: '/pages/components/pages/merchant/customers' })
 }
 </script>
 

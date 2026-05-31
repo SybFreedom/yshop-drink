@@ -212,6 +212,13 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     @Override
     public StoreOrderRespVO getStoreOrder(Long id) {
         StoreOrderDO storeOrderDO = storeOrderMapper.selectById(id);
+        if (storeOrderDO == null) {
+            throw exception(STORE_ORDER_NOT_EXISTS);
+        }
+        Long shopId = SecurityFrameworkUtils.getLoginUser().getShopId();
+        if (shopId != null && shopId > 0 && !shopId.equals(storeOrderDO.getShopId())) {
+            throw exception(STORE_ORDER_NOT_EXISTS);
+        }
         StoreOrderRespVO storeOrderRespVO = StoreOrderConvert.INSTANCE.convert(storeOrderDO);
         MemberUserDO memberUserDO = memberUserMapper.selectById(storeOrderRespVO.getUid());
         UserRespVO  userRespVO = UserConvert.INSTANCE.convert4(memberUserDO);

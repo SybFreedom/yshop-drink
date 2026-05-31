@@ -33,6 +33,10 @@
 				<view class="index-section">
 					<view class="index-section__title">可用功能</view>
 					<view class="index-grid">
+						<view class="index-grid__item" @tap="goCustomers">
+							<view class="index-grid__name">客户管理</view>
+							<view class="index-grid__desc">查看顾客余额、订单和流水</view>
+						</view>
 						<view class="index-grid__item" @tap="goMine">
 							<view class="index-grid__name">我的账号</view>
 							<view class="index-grid__desc">查看账号与退出登录</view>
@@ -95,6 +99,10 @@ const goProfile = () => {
 
 const goMine = () => {
 	uni.switchTab({ url: '/pages/mine/mine' })
+}
+
+const goCustomers = () => {
+	uni.navigateTo({ url: '/pages/components/pages/merchant/customers' })
 }
 </script>
 

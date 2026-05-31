@@ -37,6 +37,7 @@ public interface StoreOrderMapper extends BaseMapperX<StoreOrderDO> {
         wrapper.eqIfPresent(StoreOrderDO::getOrderId, reqVO.getOrderId())
                 .eqIfPresent(StoreOrderDO::getNumberId, reqVO.getNumberId())
                 .eqIfPresent(StoreOrderDO::getShopId, reqVO.getShopId())
+                .eqIfPresent(StoreOrderDO::getUid, reqVO.getUid())
                 .likeIfPresent(StoreOrderDO::getRealName, reqVO.getRealName())
                 .eqIfPresent(StoreOrderDO::getUserPhone, reqVO.getUserPhone())
                 .eqIfPresent(StoreOrderDO::getOrderType,reqVO.getOrderType())
@@ -132,5 +133,11 @@ public interface StoreOrderMapper extends BaseMapperX<StoreOrderDO> {
     @Select( "select IFNULL(sum(pay_price),0)  from yshop_store_order " +
             "where refund_status=0 and deleted=0 and paid=1")
     Double sumTotalPrice();
+
+    @Select("select distinct uid from yshop_store_order where shop_id = #{shopId} and uid is not null and is_system_del = 0 order by uid desc")
+    List<Long> selectVisibleUserIdsByShopId(@Param("shopId") Long shopId);
+
+    @Select("select count(1) from yshop_store_order where shop_id = #{shopId} and uid = #{uid} and is_system_del = 0")
+    Long countVisibleUserByShopId(@Param("shopId") Long shopId, @Param("uid") Long uid);
 
 }

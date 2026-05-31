@@ -29,6 +29,9 @@ public class StoreOrderPageReqVO extends PageParam {
     @Schema(description = "用户电话")
     private String userPhone;
 
+    @Schema(description = "用户ID", example = "1024")
+    private Long uid;
+
     @Schema(description = "添加时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;

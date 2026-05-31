@@ -150,6 +150,48 @@
 					"navigationBarTextStyle": "black",
 					"navigationBarBackgroundColor": "#ffffff"
 				}
+			}, {
+				"path": "pages/merchant/customers",
+				"style": {
+					"navigationBarTitleText": "客户管理",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
+			}, {
+				"path": "pages/merchant/customer-detail",
+				"style": {
+					"navigationBarTitleText": "客户详情",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
+			}, {
+				"path": "pages/merchant/customer-bills",
+				"style": {
+					"navigationBarTitleText": "余额流水",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
+			}, {
+				"path": "pages/merchant/customer-balance",
+				"style": {
+					"navigationBarTitleText": "调整余额",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
+			}, {
+				"path": "pages/merchant/customer-orders",
+				"style": {
+					"navigationBarTitleText": "客户订单",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
+			}, {
+				"path": "pages/merchant/customer-order-detail",
+				"style": {
+					"navigationBarTitleText": "订单详情",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
 			}
 		    ,{
                     "path" : "pages/orders/refund",
