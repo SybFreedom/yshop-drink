@@ -17,6 +17,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +47,7 @@ public class StoreOrderCartInfoServiceImpl extends ServiceImpl<StoreOrderCartInf
      */
     @Async
     @Override
-    public void saveCartInfo(Long oid, String orderId, List<String> productIds,List<String> numbers,List<String> specs) {
+    public void saveCartInfo(Long oid, String orderId, List<String> productIds,List<String> numbers,List<String> specs, boolean isMember) {
         log.info("==========添加购物车商品信息start===========");
 
         List<StoreOrderCartInfoDO> list = new ArrayList<>();
@@ -70,7 +71,17 @@ public class StoreOrderCartInfoServiceImpl extends ServiceImpl<StoreOrderCartInf
             info.setImage(storeProductDO.getImage());
             info.setNumber(Integer.valueOf(numbers.get(i)));
             info.setSpec(specs.get(i));
-            info.setPrice(storeProductAttrValue.getPrice());
+
+            // 会员价逻辑：会员身份 + 商品有会员价时，使用会员价作为成交价
+            BigDecimal regularPrice = storeProductAttrValue.getPrice();
+            BigDecimal productVipPrice = storeProductDO.getVipPrice();
+            if (isMember && productVipPrice != null && productVipPrice.compareTo(BigDecimal.ZERO) > 0) {
+                info.setPrice(productVipPrice);           // 成交价 = 会员价
+                info.setVipPrice(productVipPrice);        // 会员价
+                info.setOriginalPrice(regularPrice);      // SKU 原价，用于划线
+            } else {
+                info.setPrice(regularPrice);              // 成交价 = 原价
+            }
             list.add(info);
 
         }

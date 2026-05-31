@@ -27,7 +27,10 @@
                 <tr  v-for="(val, i ) in product" :key="i" >
                     <td><el-image style="width: 40px; height: 40px" :src="val.image" :fit="fit" /></td>
                     <td>{{ val.title}}</td>
-                    <td>{{ '￥'+ val.price}}</td>
+                    <td>
+                      <span v-if="val.vipPrice" style="text-decoration: line-through; color: #999; margin-right: 4px;">￥{{ val.originalPrice }}</span>
+                      <span :style="val.vipPrice ? 'color: #e4393c; font-weight: bold;' : ''">￥{{ val.price }}</span>
+                    </td>
                     <td>{{ ' x '+ val.number}}</td>
                     <td>
                       <el-tag  type="success" v-if="val.isOrder==1">已出单</el-tag>

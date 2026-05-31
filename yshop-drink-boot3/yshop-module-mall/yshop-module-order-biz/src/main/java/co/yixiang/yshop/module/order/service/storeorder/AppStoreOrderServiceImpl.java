@@ -182,6 +182,11 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
         BigDecimal couponPrice = BigDecimal.ZERO;
         BigDecimal postagePrice = storeShopDO.getDeliveryPrice();
         BigDecimal deductionPrice = BigDecimal.ZERO;
+        BigDecimal vipDiscountPrice = BigDecimal.ZERO;
+
+        // 判断会员身份：level > 0 即为会员
+        MemberUserDO user = userService.getUser(uid);
+        boolean isMember = user != null && user.getLevel() != null && user.getLevel() > 0;
 
         //对库存检查加锁
         RLock lock = redissonClient.getLock(LOCK_KEY);
@@ -198,8 +203,21 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
                                     .eq(StoreProductAttrValueDO::getSku, newSku)
                                     .eq(StoreProductAttrValueDO::getProductId, productIds.get(i)));
 
+                    // 会员价计算：会员身份 + 商品有会员价时使用会员价
+                    StoreProductDO storeProduct = appStoreProductService.getById(Long.valueOf(productIds.get(i)));
+                    BigDecimal itemPrice = storeProductAttrValue.getPrice();
+                    if (isMember && storeProduct.getVipPrice() != null
+                            && storeProduct.getVipPrice().compareTo(BigDecimal.ZERO) > 0) {
+                        // 累计会员优惠金额：(原价 - 会员价) * 数量
+                        vipDiscountPrice = NumberUtil.add(vipDiscountPrice,
+                                NumberUtil.mul(NumberUtil.sub(storeProductAttrValue.getPrice(),
+                                        storeProduct.getVipPrice()).toString(),
+                                        numbers.get(i)));
+                        itemPrice = storeProduct.getVipPrice();
+                    }
+
                     sumPrice = NumberUtil.add(sumPrice, NumberUtil.mul(numbers.get(i),
-                            storeProductAttrValue.getPrice().toString()));
+                            itemPrice.toString()));
                 }
 
             }catch (Exception ex) {
@@ -282,6 +300,7 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
 
             storeOrder.setCouponId(StrUtil.isBlank(param.getCouponId()) ? 0 : Integer.valueOf(param.getCouponId()));
             storeOrder.setCouponPrice(couponPrice);
+            storeOrder.setVipDiscountPrice(vipDiscountPrice.compareTo(BigDecimal.ZERO) > 0 ? vipDiscountPrice : null);
             storeOrder.setPayPrice(payPrice);
             storeOrder.setPayPostage(storeShopDO.getDeliveryPrice());
             storeOrder.setDeductionPrice(deductionPrice);
@@ -309,7 +328,7 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
 
 
         //保存购物车商品信息，异步执行
-        storeOrderCartInfoService.saveCartInfo(storeOrder.getId(), storeOrder.getOrderId(),productIds,numbers,specs);
+        storeOrderCartInfoService.saveCartInfo(storeOrder.getId(), storeOrder.getOrderId(),productIds,numbers,specs, isMember);
 
         ////todo 桌面点餐功能 商业版本才有 官网地址：https://www.yixiang.co异步更新桌面信息
 
@@ -739,8 +758,12 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
             statusDTO.setPayType("余额支付");
         } else if (PayTypeEnum.ALI.getValue().equals(order.getPayType())) {
             statusDTO.setPayType("支付宝支付");
-        }else {
+        } else if (PayTypeEnum.CASH.getValue().equals(order.getPayType())) {
+            statusDTO.setPayType("现金支付");
+        } else if (PayTypeEnum.INTEGRAL.getValue().equals(order.getPayType())) {
             statusDTO.setPayType("积分支付");
+        } else {
+            statusDTO.setPayType("暂无");
         }
 
         order.setStatusDto(statusDTO);

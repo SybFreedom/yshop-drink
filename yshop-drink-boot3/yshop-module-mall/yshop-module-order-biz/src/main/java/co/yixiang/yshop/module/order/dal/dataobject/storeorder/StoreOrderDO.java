@@ -99,6 +99,10 @@ public class StoreOrderDO extends BaseDO {
      */
     private BigDecimal deductionPrice;
     /**
+     * 会员优惠金额
+     */
+    private BigDecimal vipDiscountPrice;
+    /**
      * 优惠券id
      */
     private Integer couponId;

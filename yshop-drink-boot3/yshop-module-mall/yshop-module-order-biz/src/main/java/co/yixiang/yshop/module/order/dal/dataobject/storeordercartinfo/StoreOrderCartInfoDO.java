@@ -77,11 +77,16 @@ public class StoreOrderCartInfoDO  {
     private String spec;
 
     /**
-     * 价格
+     * 成交价
      */
     private BigDecimal price;
-
-
-
+    /**
+     * 会员价，仅会员价订单有值
+     */
+    private BigDecimal vipPrice;
+    /**
+     * SKU 原价，仅会员价订单有值，用于前端展示划线原价
+     */
+    private BigDecimal originalPrice;
 
 }

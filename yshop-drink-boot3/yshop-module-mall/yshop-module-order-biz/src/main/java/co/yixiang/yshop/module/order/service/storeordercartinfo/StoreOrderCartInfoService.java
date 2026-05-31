@@ -21,8 +21,9 @@ public interface StoreOrderCartInfoService extends IService<StoreOrderCartInfoDO
      * @param productIds 商品id
      * @param numbers 商品数量
      * @param specs 商品规格
+     * @param isMember 是否为会员
      */
-    void saveCartInfo(Long oid, String orderId,List<String> productIds,List<String> numbers,List<String> specs);
+    void saveCartInfo(Long oid, String orderId,List<String> productIds,List<String> numbers,List<String> specs, boolean isMember);
 
 
 

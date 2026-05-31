@@ -74,6 +74,9 @@ public class StoreOrderBaseVO {
     //@NotNull(message = "抵扣金额不能为空")
     private BigDecimal deductionPrice;
 
+    @Schema(description = "会员优惠金额", required = true, example = "500")
+    private BigDecimal vipDiscountPrice;
+
     @Schema(description = "优惠券id", required = true, example = "3299")
     //@NotNull(message = "优惠券id不能为空")
     private Integer couponId;

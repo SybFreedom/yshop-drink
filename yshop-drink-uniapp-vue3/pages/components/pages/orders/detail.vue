@@ -86,7 +86,10 @@
 									</view>
 									<view class="d-flex w-40 align-items-center justify-content-between pl-30">
 										<view class="font-size-base text-color-base">x{{ good.number }}</view>
-										<view class="font-size-base text-color-base font-weight-bold">￥{{ good.price }}</view>
+										<view class="d-flex flex-column align-items-end">
+											<view v-if="good.vipPrice" class="font-size-sm text-color-assist" style="text-decoration: line-through;">￥{{ good.originalPrice }}</view>
+											<view class="font-size-base font-weight-bold" :style="good.vipPrice ? 'color: #e4393c;' : ''">￥{{ good.price }}</view>
+										</view>
 									</view>
 								</view>
 							</view>
@@ -106,7 +109,10 @@
 								</view>
 								<view class="d-flex w-40 align-items-center justify-content-between pl-30">
 									<view class="font-size-base text-color-base">x{{ good.number }}</view>
-									<view class="font-size-base text-color-base font-weight-bold">￥{{ good.price }}</view>
+									<view class="d-flex flex-column align-items-end">
+										<view v-if="good.vipPrice" class="font-size-sm text-color-assist" style="text-decoration: line-through;">￥{{ good.originalPrice }}</view>
+										<view class="font-size-base font-weight-bold" :style="good.vipPrice ? 'color: #e4393c;' : ''">￥{{ good.price }}</view>
+									</view>
 								</view>
 							</view>
 						</view>
@@ -176,7 +182,7 @@
 						</view>
 						<view class="order-detail-pay-cell">
 							<view>备注</view>
-							<view class="font-weight-bold">{{ order.remark ? order.remark : '无' }}</view>
+							<view class="font-weight-bold">{{ order.mark ? order.mark : '无' }}</view>
 						</view>
 					</view>
 				</list-cell>

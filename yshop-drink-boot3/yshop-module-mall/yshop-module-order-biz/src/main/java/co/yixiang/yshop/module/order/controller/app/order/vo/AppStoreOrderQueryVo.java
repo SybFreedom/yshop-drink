@@ -81,6 +81,9 @@ public class AppStoreOrderQueryVo implements Serializable {
     @Schema(description = "抵扣金额", required = true)
     private BigDecimal deductionPrice;
 
+    @Schema(description = "会员优惠金额", required = true)
+    private BigDecimal vipDiscountPrice;
+
     @Schema(description = "优惠券id", required = true)
     private Integer couponId;
 
