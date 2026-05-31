@@ -40,22 +40,22 @@ spring:
       primary: master
       datasource:
         master:
-          url: jdbc:mysql://127.0.0.1:3306/yixiang-drink-open?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
-          username: root
-          password: root
+          url: jdbc:mysql://121.40.136.206:3306/laochenjia_test?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
+          username: remote_user
+          password: Syb342501!
         slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
           lazy: true # 开启懒加载，保证启动速度
-          url: jdbc:mysql://127.0.0.1:3306/yixiang-drink-open?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
-          username: root
-          password: root
+          url: jdbc:mysql://121.40.136.206:3306/laochenjia_test?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
+          username: remote_user
+          password: Syb342501!
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
     redis:
-      host: 400-infra.server.yixiang.co # 地址
+      host: 121.40.136.206 # 地址
       port: 6379 # 端口
-      database: 1 # 数据库索引
-#    password: 123456 # 密码，建议生产环境开启
+      database: 0 # 数据库索引
+      password: YourRedisPassword2026! # 密码，建议生产环境开启
 
 --- #################### 定时任务相关配置 ####################
 
