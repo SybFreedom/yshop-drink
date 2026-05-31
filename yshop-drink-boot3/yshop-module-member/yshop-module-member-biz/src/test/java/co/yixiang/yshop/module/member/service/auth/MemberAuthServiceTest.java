@@ -2,9 +2,11 @@ package co.yixiang.yshop.module.member.service.auth;
 
 import cn.binarywang.wx.miniapp.api.WxMaService;
 import co.yixiang.yshop.framework.common.enums.CommonStatusEnum;
+import co.yixiang.yshop.framework.common.enums.UserTypeEnum;
 import co.yixiang.yshop.framework.common.util.collection.ArrayUtils;
 import co.yixiang.yshop.framework.redis.config.YshopRedisAutoConfiguration;
 import co.yixiang.yshop.framework.test.core.ut.BaseDbAndRedisUnitTest;
+import co.yixiang.yshop.module.member.controller.app.auth.vo.AppAuthLoginRespVO;
 import co.yixiang.yshop.module.member.controller.app.auth.vo.AppAuthResetPasswordReqVO;
 import co.yixiang.yshop.module.member.controller.app.auth.vo.AppAuthUpdatePasswordReqVO;
 import co.yixiang.yshop.module.member.dal.dataobject.user.MemberUserDO;
@@ -12,6 +14,7 @@ import co.yixiang.yshop.module.member.dal.mysql.user.MemberUserMapper;
 import co.yixiang.yshop.module.member.service.user.MemberUserService;
 import co.yixiang.yshop.module.system.api.oauth2.OAuth2TokenApi;
 import co.yixiang.yshop.module.system.api.logger.LoginLogApi;
+import co.yixiang.yshop.module.system.api.oauth2.dto.OAuth2AccessTokenRespDTO;
 import co.yixiang.yshop.module.system.api.sms.SmsCodeApi;
 import co.yixiang.yshop.module.system.api.social.SocialUserApi;
 import jakarta.annotation.Resource;
@@ -108,6 +111,24 @@ public class MemberAuthServiceTest extends BaseDbAndRedisUnitTest {
 
        // authService.resetPassword(reqVO);
         assertEquals(memberUserMapper.selectById(userDO.getId()).getPassword(),password);
+    }
+
+    @Test
+    public void testRefreshToken_customerWorkspace() {
+        // 准备参数
+        String refreshToken = randomString();
+        OAuth2AccessTokenRespDTO tokenRespDTO = new OAuth2AccessTokenRespDTO()
+                .setUserId(1L)
+                .setUserType(UserTypeEnum.MEMBER.getValue())
+                .setAccessToken(randomString())
+                .setRefreshToken(refreshToken);
+        when(oauth2TokenApi.refreshAccessToken(refreshToken, "default")).thenReturn(tokenRespDTO);
+
+        // 调用，并断言顾客工作台契约
+        AppAuthLoginRespVO respVO = authService.refreshToken(refreshToken);
+        assertEquals("customer", respVO.getWorkspaceRole());
+        assertEquals(UserTypeEnum.MEMBER.getValue(), respVO.getUserType());
+        assertEquals(null, respVO.getShopId());
     }
 
 

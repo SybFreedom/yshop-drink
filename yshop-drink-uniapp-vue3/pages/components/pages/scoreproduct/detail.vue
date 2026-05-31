@@ -46,11 +46,12 @@ import {
   computed,
   getCurrentInstance
 } from 'vue'
-import { onReachBottom,onLoad,onPullDownRefresh} from '@dcloudio/uni-app'
+import { onReachBottom,onLoad,onShow,onPullDownRefresh} from '@dcloudio/uni-app'
 import {
   scoreShopExchange,
   scoreShopDetail
 } from '@/api/score'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 import cookie from '@/utils/cookie'
 const { proxy } = getCurrentInstance();
 
@@ -77,8 +78,12 @@ onPullDownRefresh(() => {
 })
 
 onLoad((options) => {
+   if (!requireWorkspaceAccess('/pages/components/pages/scoreproduct/detail')) return
    id.value = options.id;
    getDetail(options.id);
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/scoreproduct/detail')
 })
 
 

@@ -20,23 +20,18 @@ import {
   ref
 } from 'vue'
 import { useMainStore } from '@/store/store'
-import { storeToRefs } from 'pinia'
 const main = useMainStore()
-const { member,isLogin } = storeToRefs(main)
 const uToast = ref()
 const title = ref('退出')
 
 const logout = () => {
-	uni.removeStorageSync( 'userinfo');
-	uni.removeStorageSync( 'accessToken');
-	main.SET_MEMBER({});
-	main.SET_TOKEN('');
+	main.logout();
 	uToast.value.show({
 		message: '已退出',
 		type: 'success'
 	});
 	setTimeout(function() {
-		uni.redirectTo({
+		uni.reLaunch({
 			url: '/pages/components/pages/login/login',
 		})
 	}, 1000);

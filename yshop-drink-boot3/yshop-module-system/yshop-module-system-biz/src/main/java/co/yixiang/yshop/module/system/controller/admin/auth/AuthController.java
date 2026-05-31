@@ -69,6 +69,13 @@ public class AuthController {
         return success(authService.login(reqVO));
     }
 
+    @PostMapping("/merchant-mobile-login")
+    @PermitAll
+    @Operation(summary = "商家移动工作台账号密码登录")
+    public CommonResult<AuthLoginRespVO> merchantMobileLogin(@RequestBody @Valid AuthLoginReqVO reqVO) {
+        return success(authService.mobileMerchantLogin(reqVO));
+    }
+
     @PostMapping("/logout")
     @PermitAll
     @Operation(summary = "登出系统")

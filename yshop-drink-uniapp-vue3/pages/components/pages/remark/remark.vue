@@ -47,7 +47,8 @@ import {
   ref,
   computed
 } from 'vue'
-import { onLoad} from '@dcloudio/uni-app'
+import { onLoad,onShow} from '@dcloudio/uni-app'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 
 const title = ref('备注')
 const remark = ref('')
@@ -55,7 +56,11 @@ const quickInputs = ref(['请放门把手上', '请放门口', '请放前台桌�
 const uToast = ref()
 
 onLoad((opt) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/remark/remark')) return
 	remark.value = opt.remark
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/remark/remark')
 })
 
 const remarkLength = computed(() => {

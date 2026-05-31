@@ -8,6 +8,8 @@ import co.yixiang.yshop.module.system.api.sms.SmsCodeApi;
 import co.yixiang.yshop.module.system.api.social.dto.SocialUserBindReqDTO;
 import co.yixiang.yshop.module.system.api.social.dto.SocialUserRespDTO;
 import co.yixiang.yshop.module.system.controller.admin.auth.vo.*;
+import co.yixiang.yshop.module.store.dal.dataobject.storeshop.StoreShopDO;
+import co.yixiang.yshop.module.store.dal.mysql.storeshop.StoreShopMapper;
 import co.yixiang.yshop.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import co.yixiang.yshop.module.system.dal.dataobject.user.AdminUserDO;
 import co.yixiang.yshop.module.system.enums.logger.LoginLogTypeEnum;
@@ -63,6 +65,8 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     private MemberService memberService;
     @MockBean
     private Validator validator;
+    @MockBean
+    private StoreShopMapper storeShopMapper;
 
     @BeforeEach
     public void setUp() {
@@ -181,6 +185,54 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(socialUserService).bindSocialUser(eq(new SocialUserBindReqDTO(
                 user.getId(), UserTypeEnum.ADMIN.getValue(),
                 reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState())));
+    }
+
+    @Test
+    public void testMobileMerchantLogin_success() {
+        // 准备参数
+        AuthLoginReqVO reqVO = AuthLoginReqVO.builder()
+                .username("merchant")
+                .password("test_password")
+                .build();
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L).setUsername("merchant")
+                .setNickname("门店管理员").setPassword("test_password").setStatus(CommonStatusEnum.ENABLE.getStatus()));
+        StoreShopDO shop = randomPojo(StoreShopDO.class, o -> o.setId(10L).setName("测试门店"));
+        OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(1L)
+                .setUserType(UserTypeEnum.ADMIN.getValue()));
+        when(userService.getUserByUsername(eq("merchant"))).thenReturn(user);
+        when(userService.isPasswordMatch(eq("test_password"), eq(user.getPassword()))).thenReturn(true);
+        when(storeShopMapper.selectOne(any())).thenReturn(shop);
+        when(oauth2TokenService.createAccessToken(eq(1L), eq(UserTypeEnum.ADMIN.getValue()), eq("default"), isNull()))
+                .thenReturn(accessTokenDO);
+
+        // 调用
+        AuthLoginRespVO loginRespVO = authService.mobileMerchantLogin(reqVO);
+
+        // 断言
+        assertPojoEquals(accessTokenDO, loginRespVO);
+        assertEquals("merchant", loginRespVO.getWorkspaceRole());
+        assertEquals(UserTypeEnum.ADMIN.getValue(), loginRespVO.getUserType());
+        assertEquals(shop.getId(), loginRespVO.getShopId());
+        assertEquals(user.getUsername(), loginRespVO.getUsername());
+        assertEquals(user.getNickname(), loginRespVO.getNickname());
+        assertEquals(shop.getName(), loginRespVO.getShopName());
+    }
+
+    @Test
+    public void testMobileMerchantLogin_noShop() {
+        // 准备参数
+        AuthLoginReqVO reqVO = AuthLoginReqVO.builder()
+                .username("merchant")
+                .password("test_password")
+                .build();
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L).setUsername("merchant")
+                .setPassword("test_password").setStatus(CommonStatusEnum.ENABLE.getStatus()));
+        when(userService.getUserByUsername(eq("merchant"))).thenReturn(user);
+        when(userService.isPasswordMatch(eq("test_password"), eq(user.getPassword()))).thenReturn(true);
+
+        // 调用, 并断言异常
+        assertServiceException(() -> authService.mobileMerchantLogin(reqVO), AUTH_MERCHANT_SHOP_NOT_EXISTS);
+        verify(oauth2TokenService, never()).createAccessToken(any(), any(), any(), any());
     }
 
     @Test

@@ -235,6 +235,7 @@ import {
 import {
   couponCount
 } from '@/api/coupon'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 // #ifdef H5
 import * as jweixin from 'weixin-js-sdk'
 // #endif
@@ -318,6 +319,7 @@ const amount = computed(() =>{
 })
 
 onShow(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/pay/pay')) return
 	coupon.value = main.mycoupon
 	let date = new Date(new Date().getTime() + 3600000); // 一个小时后
 	let hour = date.getHours();
@@ -349,6 +351,7 @@ onHide(() => {
 	coupons.value = 0;
 })
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/pay/pay')) return
 	cart.value = uni.getStorageSync('cart')
 	if(option.remark) {
 		form.value.remark = option.remark

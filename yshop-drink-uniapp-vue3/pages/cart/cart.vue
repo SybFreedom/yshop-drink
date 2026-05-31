@@ -51,6 +51,7 @@ import {
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
 import { onLoad,onShow} from '@dcloudio/uni-app'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { orderType,address, store,location,isLogin } = storeToRefs(main)
 const title = ref('购物车')
@@ -61,6 +62,7 @@ const uToast = ref()
 // 	cart.value = uni.getStorageSync('cart')
 // })
 onShow(() => {
+	if (!requireWorkspaceAccess('/pages/cart/cart')) return
 	//cart.value = []
 	cart.value = uni.getStorageSync('cart')
 })

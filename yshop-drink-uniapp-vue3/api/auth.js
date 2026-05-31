@@ -8,6 +8,13 @@ export function userLogin(data) {
 }
 
 /**
+ * 商家移动工作台账号密码登录
+ */
+export function merchantLogin(data) {
+  return api.post('/system/auth/merchant-mobile-login', data, { login: false })
+}
+
+/**
  * 使用手机 + 验证码登录  member/auth/send-sms-code
  */
 export function smsSend(data) {

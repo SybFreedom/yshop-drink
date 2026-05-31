@@ -47,13 +47,6 @@
 							</view>
 						</view>
 						<view class="d-flex align-items-center justify-content-end orders-item__actions">
-							<button
-								v-if="item.paid > 0 && item.status < 2 && item.refundStatus == 0"
-								class="orders-item__btn"
-								plain
-								size="mini"
-								@tap.stop="receive(item)"
-							>确认收到餐</button>
 							<button class="orders-item__btn" plain size="mini" @tap="detail(item.orderId)">订单详情</button>
 						</view>
 					</view>
@@ -72,12 +65,12 @@ import {
 } from 'vue'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
-import { onLoad,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
-import { formatDateTime,kmUnit } from '@/utils/util'
+import { onLoad,onShow,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
+import { formatDateTime } from '@/utils/util'
 import {
-  orderGetOrders,
-  orderReceive
+  orderGetOrders
 } from '@/api/order'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
 const title = ref('我的订单')
@@ -113,10 +106,14 @@ const goodsNum = computed(() => { //计算单个饮品添加到购物车的数�
 	}
 })
 onLoad(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/orders/orders')) return
 	if(!isLogin.value) {
 		uni.navigateTo({url: '/pages/components/pages/login/login'})
 	}
 	getOrders(false)
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/orders/orders')
 })
 onPullDownRefresh(() => {
 	 getOrders(false)
@@ -153,15 +150,6 @@ const detail = (id) => {
 		url: '/pages/components/pages/orders/detail?id=' + id
 	})
 }
-// 确认收到货
-const receive  = async(order) => {
-	let data = await orderReceive({uni:order.orderId});
-	if (data) {
-		await getOrders(true)
-	}
-}
-	
-
 </script>
 
 <style lang="scss" scoped>

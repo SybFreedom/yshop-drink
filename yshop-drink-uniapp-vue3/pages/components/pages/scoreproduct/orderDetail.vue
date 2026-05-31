@@ -109,13 +109,14 @@ import {
 } from 'vue'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
-import { onLoad,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
+import { onLoad,onShow,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
 import { formatDateTime,kmUnit } from '@/utils/util'
 import {
   scoreShopOrderDetail,
   scoreShopReceive,
   getLogistic
 } from '@/api/score'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { proxy } = getCurrentInstance();
 const { isLogin } = storeToRefs(main)
@@ -128,8 +129,12 @@ const id = ref(0)
 const expresssn = ref([])
 
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/scoreproduct/orderDetail')) return
 	id.value = option.id
 	detail(option.id)
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/scoreproduct/orderDetail')
 })
 onPullDownRefresh(() => {
 	 detail(id.value)

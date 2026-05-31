@@ -21,10 +21,7 @@
 								<view class="bill-empty" v-if="loadStatus[index] != 'loading'">
 									<view class="bill-empty__text">
 										您还没有相关的账单
-										<view class="bill-empty__tips">可以去看看有那些想买的</view>
-									</view>
-									<view class="bill-empty__btn">
-										<navigator open-type="switchTab" url="/pages/menu/menu">随便逛逛</navigator>
+										<view class="bill-empty__tips">暂无余额变动记录</view>
 									</view>
 								</view>
 								<view v-else>
@@ -64,6 +61,7 @@ import { formatDateTime } from '@/utils/util'
 import {
   balanceGetBillList
 } from '@/api/user'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
 const title = ref('账单')
@@ -107,9 +105,13 @@ const balanceTabActiveColor = '#f29100'
 const balancePageBg = '#f2f2f2'
 
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/balance/bill')) return
 	console.log('cate:',option.cate)
 	cate.value = option.cate
 	getBill();
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/balance/bill')
 })
 
 const getBill = async() => {

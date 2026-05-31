@@ -68,12 +68,13 @@ import {
 } from 'vue'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
-import { onLoad,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
+import { onLoad,onShow,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
 import { formatDateTime,kmUnit } from '@/utils/util'
 import {
   scoreShopOrder,
   scoreShopReceive
 } from '@/api/score'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { proxy } = getCurrentInstance();
 const { isLogin } = storeToRefs(main)
@@ -98,12 +99,16 @@ const tabList = ref([{
 		}]
 )
 onLoad(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/scoreproduct/order')) return
 	if (!isLogin.value) {
 		uni.navigateTo({
 			url: '/pages/components/pages/login/login'
 		})
 	}
 	getOrders(false)
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/scoreproduct/order')
 })
 
 onReachBottom(() => {

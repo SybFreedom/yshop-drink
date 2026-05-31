@@ -51,6 +51,7 @@ const defaultOpt = { login: true }
 
 function baseRequest(options) {
   const token = cookie.get('accessToken')
+  const userType = cookie.get('userType')
    console.log('--> % token % token:\n', token)
 
   options.headers = {
@@ -61,6 +62,7 @@ function baseRequest(options) {
   options.headers = {
     ...options.headers,
     Authorization: 'Bearer ' + token,
+    'X-User-Type': userType || '',
   }
   // }
 

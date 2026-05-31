@@ -91,6 +91,7 @@ import { formatDateTime,prePage } from '@/utils/util'
 import {
   couponMine
 } from '@/api/coupon'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
 const title = ref('优惠券')
@@ -107,6 +108,7 @@ const type = ref(0)
 const uToast = ref()
 
 onLoad((options) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/packages/index')) return
 	if (options.amount) {
 		amount.value = options.amount;
 	}

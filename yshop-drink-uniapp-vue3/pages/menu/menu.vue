@@ -250,6 +250,7 @@ import {
 import {
   menuAds
 } from '@/api/market'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { orderType,address, store,location,isLogin } = storeToRefs(main)
 const title = ref('点餐')
@@ -385,6 +386,7 @@ onPullDownRefresh(() => {
 	init()
 })
 onLoad(() => {
+	if (!requireWorkspaceAccess('/pages/menu/menu')) return
 	init();
 	refreshCart()
 })
@@ -393,6 +395,7 @@ onHide(() => {
 	sizeCalcState.value = false;
 })
 onShow(() => {
+	if (!requireWorkspaceAccess('/pages/menu/menu')) return
 	//init();
 	refreshCart()
 	shopAd.value = uni.getStorageSync('shopAd')

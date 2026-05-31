@@ -322,7 +322,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
                 .setUserId(user.getId()).setUserType(getUserType().getValue())
                 .setClientId(OAuth2ClientConstants.CLIENT_ID_DEFAULT));
         // 构建返回结果
-        return AuthConvert.INSTANCE.convert(accessTokenRespDTO);
+        return fillCustomerWorkspace(AuthConvert.INSTANCE.convert(accessTokenRespDTO));
     }
 
 //    @Override
@@ -413,7 +413,14 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     @Override
     public AppAuthLoginRespVO refreshToken(String refreshToken) {
         OAuth2AccessTokenRespDTO accessTokenDO = oauth2TokenApi.refreshAccessToken(refreshToken, OAuth2ClientConstants.CLIENT_ID_DEFAULT);
-        return AuthConvert.INSTANCE.convert(accessTokenDO);
+        return fillCustomerWorkspace(AuthConvert.INSTANCE.convert(accessTokenDO));
+    }
+
+    private AppAuthLoginRespVO fillCustomerWorkspace(AppAuthLoginRespVO respVO) {
+        respVO.setWorkspaceRole("customer");
+        respVO.setUserType(UserTypeEnum.MEMBER.getValue());
+        respVO.setShopId(null);
+        return respVO;
     }
 
     /**

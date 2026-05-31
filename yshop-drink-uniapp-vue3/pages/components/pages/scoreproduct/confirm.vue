@@ -54,7 +54,7 @@ import {
   computed,
   getCurrentInstance
 } from 'vue'
-import { onReachBottom,onLoad,onPullDownRefresh} from '@dcloudio/uni-app'
+import { onReachBottom,onLoad,onShow,onPullDownRefresh} from '@dcloudio/uni-app'
 import {
   scoreShopExchange,
   scoreShopDetail
@@ -62,6 +62,7 @@ import {
 import cookie from '@/utils/cookie'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const { proxy } = getCurrentInstance();
 const main = useMainStore()
 const { address,isLogin} = storeToRefs(main)
@@ -79,12 +80,16 @@ const customStyle = computed(() => {
 })
 
 onLoad(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/scoreproduct/confirm')) return
 	console.log('address:',address.value)
 	if(!isLogin.value) {
 		uni.navigateTo({url: '/pages/components/pages/login/login'})
 	}
 	product.value = cookie.get('score_product')
-	
+
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/scoreproduct/confirm')
 })
 
 // 选择地址

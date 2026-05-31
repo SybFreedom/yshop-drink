@@ -26,10 +26,11 @@
 import {
   ref
 } from 'vue'
-import { onLoad} from '@dcloudio/uni-app'
+import { onLoad,onShow} from '@dcloudio/uni-app'
 import {
   orderRefund
 } from '@/api/order'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const title = ref('申请退款')
 const orderId = ref('')
 const payPrice = ref('')
@@ -37,10 +38,14 @@ const totalPrice = ref('')
 const refundReasonWapExplain = ref('')
 const toast = ref()
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/orders/refund')) return
 	console.log('option:',option)
 	orderId.value = option.orderId
 	payPrice.value = option.payPrice
 	totalPrice.value = option.totalPrice
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/orders/refund')
 })
 
 const refund  = async() => {

@@ -44,6 +44,7 @@ import {
 import {
   shopGetList
 } from '@/api/market'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { store,location } = storeToRefs(main)
 const title = ref('店铺')
@@ -53,6 +54,7 @@ const page = ref(1)
 const pagesize = ref(10)
 	
 onLoad(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/shop/shop')) return
 	getShop();
 })
 

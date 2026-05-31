@@ -57,6 +57,7 @@ import { formatDateTime,prePage } from '@/utils/util'
 import {
   getAddressAddAndEdit
 } from '@/api/address'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { isLogin,addresses } = storeToRefs(main)
 const title = ref('编辑地址')
@@ -72,6 +73,7 @@ const form = ref({
 })
 
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/address/add')) return
 	//为了方便演示，这里用本地缓存
 	console.log('option:',option)
 	if (option.id) {

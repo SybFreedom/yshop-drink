@@ -7,286 +7,209 @@
 		  @leftClick="$onClickLeft"
 		/>
 		<view class="container mine-page">
-			<view class="mine-page__user-section">
-				<!-- user box begin -->
-				<view class="mine-user d-flex flex-column bg-white">
-
-					<view class="mine-user__header d-flex align-items-center">
-						<view class="mine-user__avatar rounded-circle">
-							<image :src="isLogin ? member.avatar ? member.avatar : '/static/images/mine/default.png' : '/static/images/mine/default.png'"></image>
-						</view>
-						<view class="mine-user__info d-flex flex-column flex-fill overflow-hidden">
-							<view v-if="isLogin"
-								class="font-size-lg font-weight-bold d-flex justify-content-start align-items-center"
-								@tap="serv({type:'pages',pages:'/pages/components/pages/mine/userinfo'})">
-								<view class="text-truncate">{{ member.nickname }}</view>
-								<view class="iconfont iconarrow-right line-height-100"></view>
-							</view>
-							<view v-else class="font-size-lg font-weight-bold" @tap="login">游客</view>
-						</view>
-					</view>
-					<!-- user grid begin -->
-					<view class="mine-user__stats w-100 d-flex align-items-center just-content-center">
-						<view class="mine-user__stat" @tap="serv({type:'pages',pages:'/pages/components/pages/coupons/coupons'})">
-							<view class="value font-size-extra-lg font-weight-bold text-color-base">
-								{{ isLogin ? member.couponCount : 0}}
-							</view>
-							<view class="font-size-sm text-color-assist">优惠券</view>
-						</view>
-						<view class="mine-user__stat" @tap="serv({type:'pages', pages: '/pages/components/pages/balance/bill?cate=1'})">
-							<view class="value font-size-extra-lg font-weight-bold text-color-base">
-								{{ isLogin ? member.integral : 0 }}
-							</view>
-							<view class="font-size-sm text-color-assist">积分</view>
-						</view>
-						<view class="mine-user__stat">
-							<view class="value font-size-extra-lg font-weight-bold text-color-base">
-								{{ isLogin ? member.nowMoney : 0 }}
-							</view>
-							<view class="font-size-sm text-color-assist">余额</view>
-						</view>
-						<view class="mine-user__stat" @tap="serv({type:'pages', pages: '/pages/components/pages/balance/bill?cate=0'})">
-							<view class="value font-size-extra-lg font-weight-bold text-color-base">
-								{{ isLogin ? member.sumMoney : 0 }}
-							</view>
-							<view class="font-size-sm text-color-assist">历史消费</view>
-						</view>
-					</view>
-					<!-- user grid end -->
-				</view>
-				<!-- user box end -->
-
-			</view>
-			<!-- service box begin -->
-			<view class="mine-service">
-				<view class="mine-service__title font-size-lg text-color-base font-weight-bold">我的服务</view>
-				<view class="u-m-t-20">
-					<uv-cell-group>
-						<block v-for="(item, index) in services" :key='index'>
-							<uv-cell :title="item.name" v-if="item.type == 'contact'" :isLink="true">
-								<template #icon>
-									<image :src="item.image" class="mine-service__icon mr-1"></image>
-								</template>
-							</uv-cell>
-							<uv-cell :isLink="true" :title="item.name" v-else-if="item.type == 'call'" v-on:click="makePhoneCall(item.phone)">
-								<template #icon>
-									<image :src="item.image" class="mine-service__icon mr-1"></image>
-								</template>
-							</uv-cell>
-							<uv-cell :isLink="true" :title="item.name" v-else @tap="serv(item)">
-								<template #icon>
-									<image :src="item.image" class="mine-service__icon mr-1"></image>
-								</template>
-							</uv-cell>
-						</block>
-					</uv-cell-group>
+			<view class="mine-user">
+				<image class="mine-user__avatar" :src="avatar"></image>
+				<view class="mine-user__info">
+					<view class="mine-user__name">{{ isLogin ? member.nickname || member.username : '游客' }}</view>
+					<view class="mine-user__role">{{ isMerchantWorkspace ? '商家工作台' : '顾客工作台' }}</view>
 				</view>
 			</view>
+
+			<template v-if="isMerchantWorkspace">
+				<view class="mine-section">
+					<view class="mine-section__title">商家信息</view>
+					<view class="mine-cell">
+						<text>当前门店</text>
+						<text>{{ member.shopName || '未返回门店名称' }}</text>
+					</view>
+					<view class="mine-cell">
+						<text>门店编号</text>
+						<text>{{ shopId || '-' }}</text>
+					</view>
+					<view class="mine-cell">
+						<text>后台账号</text>
+						<text>{{ member.username || '-' }}</text>
+					</view>
+				</view>
+				<view class="mine-section">
+					<view class="mine-cell mine-cell--link" @tap="logout">
+						<text>退出登录</text>
+						<text class="iconfont iconarrow-right"></text>
+					</view>
+				</view>
+			</template>
+
+			<template v-else>
+				<view class="mine-section mine-assets">
+					<view class="mine-asset" @tap="goBalance">
+						<view class="mine-asset__value">￥{{ isLogin ? member.nowMoney || 0 : 0 }}</view>
+						<view class="mine-asset__label">余额</view>
+					</view>
+					<view class="mine-asset" @tap="goOrders">
+						<view class="mine-asset__value">订单</view>
+						<view class="mine-asset__label">订单列表</view>
+					</view>
+				</view>
+				<view class="mine-section">
+					<view class="mine-cell mine-cell--link" @tap="goProfile">
+						<text>个人资料</text>
+						<text class="iconfont iconarrow-right"></text>
+					</view>
+					<view class="mine-cell mine-cell--link" @tap="goBalance">
+						<text>余额变动记录</text>
+						<text class="iconfont iconarrow-right"></text>
+					</view>
+					<view class="mine-cell mine-cell--link" @tap="goOrders">
+						<text>我的订单</text>
+						<text class="iconfont iconarrow-right"></text>
+					</view>
+					<view class="mine-cell mine-cell--link" @tap="logout">
+						<text>退出登录</text>
+						<text class="iconfont iconarrow-right"></text>
+					</view>
+				</view>
+			</template>
 		</view>
 	</layout>
 </template>
 
 <script setup>
 import {
-  ref,
-  computed
+  computed,
+  ref
 } from 'vue'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
-import { onLoad,onShow} from '@dcloudio/uni-app'
-import { formatDateTime,kmUnit } from '@/utils/util'
+import { onShow } from '@dcloudio/uni-app'
 import {
-  userGetUserInfo,
-  mineService
+  userGetUserInfo
 } from '@/api/user'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
-const { member,isLogin } = storeToRefs(main)
+const { member, isLogin, isMerchantWorkspace, shopId } = storeToRefs(main)
 
-const title = ref('个人中心')
-const services = ref([])
-
-const growthValue = computed(() => { 
-	if (!isLogin.value) return 0
-	const {
-		currentValue,
-		needValue
-	} = member.value
-	return currentValue / (currentValue + needValue) * 100
+const title = ref('我的')
+const avatar = computed(() => {
+	return isLogin.value && member.value.avatar ? member.value.avatar : '/static/images/mine/default.png'
 })
 
-onLoad(() => {
-	getServices();
-})	
 onShow(() => {
-	getUserInfo();
+	if (!requireWorkspaceAccess('/pages/mine/mine')) return
+	getUserInfo()
 })
-
 
 const getUserInfo = async() => {
-	if (isLogin.value) {
+	if (isLogin.value && !isMerchantWorkspace.value) {
 		let data = await userGetUserInfo();
 		if (data) {
 			main.SET_MEMBER(data);
 		}
 	}
 }
-const getServices = async() => {
-	let data = await mineService();
-	if (data) {
-		services.value = data;
-	}
-}
-const makePhoneCall = (phoneNumber) => {
-	uni.makePhoneCall({
-		phoneNumber: phoneNumber,
-	})
-}
-const login = () => {
-	uni.navigateTo({
-		url: '/pages/components/pages/login/login'
-	})
-}
-const packages = () => {
-	if (!isLogin.value) {
-		login()
-		return
-	}
-	uni.navigateTo({
-		url: '/pages/components/pages/packages/index'
-	})
-}
-const serv = (item) => {
-	switch (item.type) {
-		case 'pages':
-			if (!isLogin.value) {
-				login()
-				return
-			}
-			uni.navigateTo({
-				url: item.pages
-			})
-			break;
-		case 'miniprogram':
-			uni.navigateToMiniProgram({
-				appId: item.app_id
-			})
-			break;
-		case 'menu':
-			uni.navigateTo({
-				url: '/pages/components/pages/mine/service?id=' + item.id + '&name=' + item.name
-			})
-			break;
-		case 'content':
-			uni.navigateTo({
-				url: '/pages/components/pages/mine/content?id=' + item.id + '&name=' + item.name
-			})
-			break;
-	}
+
+const goBalance = () => {
+	uni.navigateTo({ url: '/pages/components/pages/balance/bill?cate=0' })
 }
 
+const goOrders = () => {
+	uni.switchTab({ url: '/pages/order/order' })
+}
 
+const goProfile = () => {
+	uni.navigateTo({ url: '/pages/components/pages/mine/userinfo' })
+}
 
+const logout = () => {
+	uni.navigateTo({ url: '/pages/components/pages/login/logout' })
+}
 </script>
 
 <style lang="scss" scoped>
-// 个人中心页局部 token（与 uni.scss 全局变量配合）
-$mine-section-padding-x: $spacing-row-lg;
-$mine-user-box-radius: $border-radius-lg;
-$mine-user-box-margin-top: 70rpx;
-$mine-user-box-margin-bottom: $spacing-row-lg;
-$mine-avatar-size: 160rpx;
-$mine-avatar-image-size: 140rpx;
-$mine-avatar-offset-top: -35rpx;
-$mine-avatar-margin-x: 35rpx;
-$mine-avatar-radius: 20rpx;
-$mine-avatar-shadow: 0 0 20rpx rgba(0, 0, 0, 0.2);
-$mine-stat-width: 25%;
-$mine-stat-padding: $spacing-row-lg;
-$mine-stat-value-gap: $spacing-row-base;
-$mine-info-margin-top: $spacing-row-base;
-$mine-service-padding-y: 32rpx;
-$mine-service-padding-bottom: 10rpx;
-$mine-service-icon-size: $img-size-sm;
-$mine-service-title-gap: $spacing-row-base;
-
-/* #ifdef H5 */
-page {
-	height: auto;
-	min-height: 100%;
-}
-/* #endif */
-
 .mine-page {
-	--mine-avatar-size: #{$mine-avatar-size};
-	--mine-avatar-image-size: #{$mine-avatar-image-size};
-	--mine-service-icon-size: #{$mine-service-icon-size};
-
-	&__user-section {
-		padding: 0 $mine-section-padding-x;
-	}
+	padding: 24rpx;
 }
 
 .mine-user {
-	position: relative;
-	margin-top: $mine-user-box-margin-top;
-	margin-bottom: $mine-user-box-margin-bottom;
-	border-radius: $mine-user-box-radius;
+	display: flex;
+	align-items: center;
+	padding: 36rpx;
+	margin-bottom: 24rpx;
+	border-radius: 24rpx;
+	background-color: $text-color-white;
 	box-shadow: $box-shadow;
 
-	&__info {
-		margin-top: $mine-info-margin-top;
-	}
-
 	&__avatar {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: var(--mine-avatar-size);
-		height: var(--mine-avatar-size);
-		margin-top: $mine-avatar-offset-top;
-		margin-left: $mine-avatar-margin-x;
-		margin-right: $mine-avatar-margin-x;
-		border-radius: $mine-avatar-radius;
-		background-color: $text-color-white;
-		box-shadow: $mine-avatar-shadow;
-
-		image {
-			width: var(--mine-avatar-image-size);
-			height: var(--mine-avatar-image-size);
-			border-radius: $border-radius-circle;
-		}
+		width: 120rpx;
+		height: 120rpx;
+		margin-right: 28rpx;
+		border-radius: $border-radius-circle;
 	}
 
-	&__stat {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		width: $mine-stat-width;
-		padding: $mine-stat-padding;
+	&__name {
+		margin-bottom: 12rpx;
+		font-size: 36rpx;
+		font-weight: 600;
+		color: $text-color-base;
+	}
 
-		.value {
-			margin-bottom: $mine-stat-value-gap;
-		}
+	&__role {
+		font-size: $font-size-sm;
+		color: $text-color-assist;
 	}
 }
 
-.mine-service {
-	width: 100%;
-	padding: $mine-service-padding-y $mine-section-padding-x $mine-service-padding-bottom;
+.mine-section {
+	margin-bottom: 24rpx;
+	padding: 28rpx;
+	border-radius: 20rpx;
 	background-color: $text-color-white;
 	box-shadow: $box-shadow;
 
 	&__title {
-		margin-bottom: $mine-service-title-gap;
+		margin-bottom: 20rpx;
+		font-size: $font-size-lg;
+		font-weight: 600;
+		color: $text-color-base;
+	}
+}
+
+.mine-assets {
+	display: flex;
+}
+
+.mine-asset {
+	flex: 1;
+	padding: 24rpx;
+	text-align: center;
+
+	&__value {
+		margin-bottom: 12rpx;
+		font-size: 36rpx;
+		font-weight: 600;
+		color: $color-primary;
 	}
 
-	&__icon {
-		width: var(--mine-service-icon-size);
-		height: var(--mine-service-icon-size);
-		flex-shrink: 0;
+	&__label {
+		font-size: $font-size-sm;
+		color: $text-color-assist;
+	}
+}
+
+.mine-cell {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 24rpx 0;
+	font-size: $font-size-base;
+	color: $text-color-base;
+	border-bottom: 1rpx solid $border-color;
+
+	&:last-child {
+		border-bottom: 0;
+	}
+
+	&--link {
+		color: $text-color-base;
 	}
 }
 </style>

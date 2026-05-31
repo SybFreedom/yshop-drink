@@ -99,6 +99,7 @@ import { formatDateTime } from '@/utils/util'
 import {
   userEdit
 } from '@/api/user'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 import { VUE_APP_UPLOAD_URL } from '@/config';
 const main = useMainStore()
 const { openid, lang } = storeToRefs(main)
@@ -109,11 +110,13 @@ const date = ref('')
 const member = ref({})
 
 onLoad(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/mine/userinfo')) return
 	member.value = main.member;
 	//this.$util
 	member.value.createTime = formatDateTime(member.value.createTime);
 })	
 onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/mine/userinfo')
 	date.value = getDate({format: true})
 })
 

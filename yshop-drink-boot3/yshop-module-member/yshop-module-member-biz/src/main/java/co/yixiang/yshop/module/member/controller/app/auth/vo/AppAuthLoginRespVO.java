@@ -34,4 +34,13 @@ public class AppAuthLoginRespVO {
 
     private Boolean isActive;
 
+    @Schema(description = "移动工作台角色：customer=顾客，merchant=商家", example = "customer")
+    private String workspaceRole;
+
+    @Schema(description = "用户类型，1=会员，2=管理员", example = "1")
+    private Integer userType;
+
+    @Schema(description = "商家门店编号，顾客登录为空", example = "1")
+    private Long shopId;
+
 }

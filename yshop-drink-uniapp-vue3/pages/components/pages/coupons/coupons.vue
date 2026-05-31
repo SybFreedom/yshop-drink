@@ -138,6 +138,7 @@ import {
   couponMine,
   couponIndexApi
 } from '@/api/coupon'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
 const title = ref('优惠券')
@@ -160,6 +161,7 @@ const myCoupons = ref([])
 const notCoupons = ref([])
 
 onShow(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/coupons/coupons')) return
 	getCoupons(0)
 })
 onPullDownRefresh(() => {

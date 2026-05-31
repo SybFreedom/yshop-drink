@@ -182,10 +182,6 @@
 				</list-cell>
 				<!-- order other info end -->
 			</view>
-			<view class="fixed-bottom flex justify-end bg-white p-2" v-if="order.paid > 0 && order.refundStatus == 0">
-				<view class="mr-1"><uv-button type="success" v-if="order.status < 2" :plain="true" size="small" text="确认收到餐" @click="receive(order)"></uv-button></view>
-				<view><uv-button type="warning" :plain="true" size="small" text="申请退款" @click="refund(order)"></uv-button></view>
-			</view>
 		</view>
 	</view>
 </template>
@@ -194,21 +190,23 @@
 import {
   ref
 } from 'vue'
-import { onLoad} from '@dcloudio/uni-app'
+import { onLoad,onShow} from '@dcloudio/uni-app'
 import { formatDateTime } from '@/utils/util'
 import {
   orderDetail,
-  orderReceive,
 } from '@/api/order'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const title = ref('订单详情')
 const order = ref({
 	shop:{name:''},
 	statusDto:{payType:''}
 })
-const numForMading = ref(5)
-
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/orders/detail')) return
 	detail(option.id);
+})
+onShow(() => {
+	requireWorkspaceAccess('/pages/components/pages/orders/detail')
 })
 
 const detail =  async(id) => {
@@ -235,20 +233,6 @@ const makePhoneCall = () =>{
 		fail(res) {
 			console.log(res)
 		}
-	})
-}
-
-// 确认收到货
-const receive  = async(order) => {
-	let data = await orderReceive({uni:order.orderId});
-	if (data) {
-		await getOrders(true)
-	}
-}
-//提交退款
-const refund = (order) => {
-	uni.navigateTo({
-		url: '/pages/components/pages/orders/refund?orderId=' + order.orderId + '&payPrice=' + order.payPrice + '&totalPrice=' + order.totalPrice
 	})
 }
 

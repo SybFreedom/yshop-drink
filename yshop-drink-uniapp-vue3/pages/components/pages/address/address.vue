@@ -47,6 +47,7 @@ import {
   addressDelete,
   shopGetDistanceFromLocation
 } from '@/api/address'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const main = useMainStore()
 const { isLogin,addresses,store } = storeToRefs(main)
 const title = ref('我的地址')
@@ -61,11 +62,13 @@ const swipeOption = ref([{
 }])
 
 onLoad((option) => {
+	if (!requireWorkspaceAccess('/pages/components/pages/address/address')) return
 	console.log('option:',option)
 	is_choose.value = option.is_choose || false
 	scene.value = option.scene || 'menu'
 })
 onShow(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/address/address')) return
 	init();
 })
 

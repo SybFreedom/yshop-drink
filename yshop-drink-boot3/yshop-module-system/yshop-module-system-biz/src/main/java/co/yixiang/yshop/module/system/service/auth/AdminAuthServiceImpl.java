@@ -12,6 +12,8 @@ import co.yixiang.yshop.module.system.api.social.dto.SocialUserBindReqDTO;
 import co.yixiang.yshop.module.system.api.social.dto.SocialUserRespDTO;
 import co.yixiang.yshop.module.system.controller.admin.auth.vo.*;
 import co.yixiang.yshop.module.system.convert.auth.AuthConvert;
+import co.yixiang.yshop.module.store.dal.dataobject.storeshop.StoreShopDO;
+import co.yixiang.yshop.module.store.dal.mysql.storeshop.StoreShopMapper;
 import co.yixiang.yshop.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import co.yixiang.yshop.module.system.dal.dataobject.user.AdminUserDO;
 import co.yixiang.yshop.module.system.enums.logger.LoginLogTypeEnum;
@@ -23,6 +25,7 @@ import co.yixiang.yshop.module.system.service.member.MemberService;
 import co.yixiang.yshop.module.system.service.oauth2.OAuth2TokenService;
 import co.yixiang.yshop.module.system.service.social.SocialUserService;
 import co.yixiang.yshop.module.system.service.user.AdminUserService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.common.annotations.VisibleForTesting;
 import com.xingyuv.captcha.model.common.ResponseModel;
 import com.xingyuv.captcha.model.vo.CaptchaVO;
@@ -64,6 +67,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private CaptchaService captchaService;
     @Resource
     private SmsCodeApi smsCodeApi;
+    @Resource
+    private StoreShopMapper storeShopMapper;
 
     /**
      * 验证码的开关，默认为 true
@@ -107,6 +112,23 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user.getId(), reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
+    }
+
+    @Override
+    public AuthLoginRespVO mobileMerchantLogin(AuthLoginReqVO reqVO) {
+        AdminUserDO user = authenticate(reqVO.getUsername(), reqVO.getPassword());
+        StoreShopDO shop = getMerchantShop(user.getId());
+        if (shop == null) {
+            throw exception(AUTH_MERCHANT_SHOP_NOT_EXISTS);
+        }
+        AuthLoginRespVO respVO = createTokenAfterLoginSuccess(user.getId(), reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
+        respVO.setWorkspaceRole("merchant");
+        respVO.setUserType(UserTypeEnum.ADMIN.getValue());
+        respVO.setShopId(shop.getId());
+        respVO.setUsername(user.getUsername());
+        respVO.setNickname(user.getNickname());
+        respVO.setShopName(shop.getName());
+        return respVO;
     }
 
     @Override
@@ -199,6 +221,12 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
         // 构建返回结果
         return AuthConvert.INSTANCE.convert(accessTokenDO);
+    }
+
+    @VisibleForTesting
+    StoreShopDO getMerchantShop(Long userId) {
+        return storeShopMapper.selectOne(new LambdaQueryWrapper<StoreShopDO>()
+                .apply(userId != null && userId > 0, "FIND_IN_SET ('" + userId + "',admin_id)"));
     }
 
     @Override

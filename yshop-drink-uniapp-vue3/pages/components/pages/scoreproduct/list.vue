@@ -50,6 +50,7 @@ import { onReachBottom,onShow,onPullDownRefresh} from '@dcloudio/uni-app'
 import {
   scoreShopIndex
 } from '@/api/score'
+import { requireWorkspaceAccess } from '@/utils/workspace'
 const { proxy } = getCurrentInstance();
 
 const title = ref('积分商品')
@@ -65,6 +66,7 @@ const uWaterfall = ref()
 let currentInstance = getCurrentInstance()
 
 onShow(() => {
+	if (!requireWorkspaceAccess('/pages/components/pages/scoreproduct/list')) return
 	getProduct()
 })
 
