@@ -17,10 +17,18 @@ export function merchantCustomerBalanceUpdate(data) {
   return api.put(`${VUE_APP_ADMIN_URL}/member/merchant-customer/balance`, data, { login: true })
 }
 
+export function merchantCustomerGoodsList(params) {
+  return api.get(`${VUE_APP_ADMIN_URL}/member/merchant-customer/goods-list`, params, { login: true })
+}
+
 export function merchantCustomerOrderPage(params) {
   return api.get(`${VUE_APP_ADMIN_URL}/member/merchant-customer/order-page`, params, { login: true })
 }
 
 export function merchantCustomerOrderDetail(id) {
   return api.get(`${VUE_APP_ADMIN_URL}/member/merchant-customer/order-detail`, { id }, { login: true })
+}
+
+export function merchantCustomerCreateOrder(data) {
+  return api.post(`${VUE_APP_ADMIN_URL}/member/merchant-customer/assisted-order`, data, { login: true })
 }

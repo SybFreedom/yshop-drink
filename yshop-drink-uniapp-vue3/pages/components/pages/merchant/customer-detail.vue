@@ -27,6 +27,7 @@
 			</view>
 
 			<view class="merchant-card">
+				<view class="merchant-action merchant-action--primary" @tap="openAssistedOrder">代客下单</view>
 				<view class="merchant-action" @tap="openBills">余额流水</view>
 				<view class="merchant-action" @tap="openBalance">调整余额</view>
 				<view class="merchant-action" @tap="openOrders">客户订单</view>
@@ -62,6 +63,12 @@ const getDetail = async() => {
 
 const openBills = () => {
 	uni.navigateTo({ url: `/pages/components/pages/merchant/customer-bills?id=${customerId.value}` })
+}
+
+const openAssistedOrder = () => {
+	uni.navigateTo({
+		url: `/pages/components/pages/merchant/customer-assisted-order?id=${customerId.value}&nickname=${encodeURIComponent(customer.value.nickname || customer.value.realName || '')}`
+	})
 }
 
 const openBalance = () => {
@@ -124,6 +131,11 @@ const openOrders = () => {
 
 .merchant-action {
 	color: $text-color-base;
+
+	&--primary {
+		color: $color-primary;
+		font-weight: 600;
+	}
 }
 
 .merchant-cell:last-child,

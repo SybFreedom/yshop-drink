@@ -17,6 +17,7 @@ import co.yixiang.yshop.module.member.dal.dataobject.user.MemberUserDO;
 import co.yixiang.yshop.module.member.service.user.MemberUserService;
 import co.yixiang.yshop.module.message.dal.dataobject.wechattemplate.WechatTemplateDO;
 import co.yixiang.yshop.module.message.enums.WechatTempateEnum;
+import co.yixiang.yshop.module.message.mq.message.WeixinNoticeMessage;
 import co.yixiang.yshop.module.message.service.wechattemplate.WechatTemplateService;
 import lombok.extern.slf4j.Slf4j;
 import me.chanjar.weixin.common.error.WxErrorException;
@@ -163,6 +164,34 @@ public class WeixinTemplateService {
         }
     }
 
+    /**
+     * 余额变动通知
+     *
+     * @param message 通知消息
+     * @return 是否发送
+     */
+    public boolean balanceChangeNotice(WeixinNoticeMessage message) {
+        String openid = this.getUserOpenid(message.getUid());
+        if (StrUtil.isBlank(openid)) {
+            log.info("[balanceChangeNotice][公众号模板跳过][uid={}]", message.getUid());
+            return false;
+        }
+
+        String tempId = this.getEnabledTempId(WechatTempateEnum.BALANCE_CHANGE.getValue());
+        if (StrUtil.isBlank(tempId)) {
+            log.info("[balanceChangeNotice][公众号模板未配置或已停用][uid={}]", message.getUid());
+            return false;
+        }
+
+        Map<String, String> map = new HashMap<>();
+        map.put("first", "您的会员余额发生变动，详情如下：");
+        map.put("keyword1", StrUtil.blankToDefault(message.getBizTitle(), "余额变动"));
+        map.put("keyword2", StrUtil.blankToDefault(message.getTime(), ""));
+        map.put("keyword3", this.buildAmountText(message));
+        map.put("remark", this.buildRemark(message));
+        return StrUtil.isNotBlank(this.sendWxMpTemplateMessage(openid, tempId, "https://www.yixiang.co", map));
+    }
+
 
     /**
      * 构建微信模板通知
@@ -213,6 +242,20 @@ public class WeixinTemplateService {
         return yxWechatTemplate.getTempid();
     }
 
+    private String getEnabledTempId(String key){
+        WechatTemplateDO yxWechatTemplate = wechatTemplateService.lambdaQuery()
+                .eq(WechatTemplateDO::getType,"template")
+                .eq(WechatTemplateDO::getTempkey,key)
+                .one();
+        if (yxWechatTemplate == null) {
+            return "";
+        }
+        if(ShopCommonEnum.IS_STATUS_0.getValue().equals(yxWechatTemplate.getStatus())){
+            return "";
+        }
+        return yxWechatTemplate.getTempid();
+    }
+
 
 
     /**
@@ -227,14 +270,31 @@ public class WeixinTemplateService {
         }
 
         WechatUserDto wechatUserDto = yxUser.getWxProfile();
-        if(wechatUserDto == null) {
+        if(wechatUserDto != null && StrUtil.isNotBlank(wechatUserDto.getOpenid())) {
+            return wechatUserDto.getOpenid();
+        }
+        if (StrUtil.isBlank(yxUser.getOpenid())) {
             return "";
         }
-        if(StrUtil.isBlank(wechatUserDto.getOpenid())) {
-            return "";
-        }
-        return wechatUserDto.getOpenid();
+        return yxUser.getOpenid();
 
+    }
+
+    private String buildAmountText(WeixinNoticeMessage message) {
+        String prefix = message.getChangeDirection() != null && message.getChangeDirection() == 1 ? "+" : "-";
+        return prefix + StrUtil.blankToDefault(message.getChangeAmount(), "0") + "元";
+    }
+
+    private String buildRemark(WeixinNoticeMessage message) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("变动后余额：").append(StrUtil.blankToDefault(message.getBalanceAmount(), "0")).append("元");
+        if (StrUtil.isNotBlank(message.getReason())) {
+            builder.append("；").append(message.getReason());
+        }
+        if (StrUtil.isNotBlank(message.getOrderId())) {
+            builder.append("；订单号：").append(message.getOrderId());
+        }
+        return builder.toString();
     }
 
 

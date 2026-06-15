@@ -35,6 +35,11 @@
         </dependency>
         <dependency>
             <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-module-message-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
             <artifactId>yshop-module-coupon-biz</artifactId>
             <version>${revision}</version>
         </dependency>

@@ -45,6 +45,27 @@ public class WeixinNoticeMessage extends AbstractRedisStreamMessage {
     //门店名称
     private String shopName;
 
+    //余额变动业务类型
+    private String bizType;
+
+    //余额变动业务名称
+    private String bizTitle;
+
+    //余额变动方向
+    private Integer changeDirection;
+
+    //余额变动金额
+    private String changeAmount;
+
+    //变动后余额
+    private String balanceAmount;
+
+    //业务原因或备注
+    private String reason;
+
+    //来源单号
+    private String sourceId;
+
 
 
     @Override

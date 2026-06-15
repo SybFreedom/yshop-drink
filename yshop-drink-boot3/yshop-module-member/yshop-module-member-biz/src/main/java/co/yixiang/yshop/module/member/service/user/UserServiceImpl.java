@@ -4,12 +4,15 @@ import cn.hutool.core.util.NumberUtil;
 import co.yixiang.yshop.framework.common.enums.ShopCommonEnum;
 import co.yixiang.yshop.module.member.enums.BillDetailEnum;
 import co.yixiang.yshop.module.member.service.userbill.UserBillService;
+import co.yixiang.yshop.module.message.api.balance.BalanceChangeNoticeApi;
+import co.yixiang.yshop.module.message.api.balance.dto.BalanceChangeNoticeReqDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 import co.yixiang.yshop.module.member.controller.admin.user.vo.*;
 import co.yixiang.yshop.module.member.dal.dataobject.user.MemberUserDO;
@@ -34,6 +37,8 @@ public class UserServiceImpl implements UserService {
     private MemberUserMapper userMapper;
     @Resource
     private UserBillService userBillService;
+    @Resource
+    private BalanceChangeNoticeApi balanceChangeNoticeApi;
 
     @Override
     public Long createUser(UserCreateReqVO createReqVO) {
@@ -63,14 +68,18 @@ public class UserServiceImpl implements UserService {
         MemberUserDO memberUserDO = userMapper.selectById(updateReqVO.getId());
         double newMoney = 0d;
         String mark = "";
+        String balanceMark = "";
+        BigDecimal balanceAmount = new BigDecimal(updateReqVO.getMoney());
         if(ShopCommonEnum.ADD_1.getValue().equals(updateReqVO.getPtype())){
             mark = "系统增加了"+updateReqVO.getMoney()+"余额";
-            newMoney = NumberUtil.add(memberUserDO.getNowMoney(),new BigDecimal(updateReqVO.getMoney())).doubleValue();
+            balanceMark = mark;
+            newMoney = NumberUtil.add(memberUserDO.getNowMoney(), balanceAmount).doubleValue();
             userBillService.income(memberUserDO.getId(),"系统增加余额", BillDetailEnum.CATEGORY_1.getValue(),
                     BillDetailEnum.TYPE_6.getValue(),Double.valueOf(updateReqVO.getMoney()),newMoney, mark,"");
         }else{
             mark = "系统扣除了"+updateReqVO.getMoney()+"余额";
-            newMoney = NumberUtil.sub(memberUserDO.getNowMoney(),new BigDecimal(updateReqVO.getMoney())).doubleValue();
+            balanceMark = mark;
+            newMoney = NumberUtil.sub(memberUserDO.getNowMoney(), balanceAmount).doubleValue();
             if(newMoney < 0) {
                 newMoney = 0d;
             }
@@ -99,6 +108,17 @@ public class UserServiceImpl implements UserService {
         memberUserDO.setIntegral(BigDecimal.valueOf(newIntegral));
         memberUserDO.setNowMoney(BigDecimal.valueOf(newMoney));
         userMapper.updateById(memberUserDO);
+        if (balanceAmount.compareTo(BigDecimal.ZERO) > 0) {
+            balanceChangeNoticeApi.notifyBalanceChange(new BalanceChangeNoticeReqDTO()
+                    .setUserId(memberUserDO.getId())
+                    .setBizType("system_adjust")
+                    .setBizTitle(ShopCommonEnum.ADD_1.getValue().equals(updateReqVO.getPtype()) ? "系统增加余额" : "系统扣减余额")
+                    .setChangeDirection(updateReqVO.getPtype())
+                    .setChangeAmount(balanceAmount)
+                    .setBalance(BigDecimal.valueOf(newMoney))
+                    .setReason(balanceMark)
+                    .setChangeTime(LocalDateTime.now()));
+        }
 
     }
 

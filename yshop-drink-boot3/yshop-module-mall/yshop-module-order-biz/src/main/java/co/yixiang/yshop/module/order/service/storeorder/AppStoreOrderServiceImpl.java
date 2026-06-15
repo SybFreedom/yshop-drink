@@ -21,6 +21,8 @@ import co.yixiang.yshop.module.member.enums.BillDetailEnum;
 import co.yixiang.yshop.module.member.service.user.MemberUserService;
 import co.yixiang.yshop.module.member.service.useraddress.AppUserAddressService;
 import co.yixiang.yshop.module.member.service.userbill.UserBillService;
+import co.yixiang.yshop.module.message.api.balance.BalanceChangeNoticeApi;
+import co.yixiang.yshop.module.message.api.balance.dto.BalanceChangeNoticeReqDTO;
 import co.yixiang.yshop.module.message.enums.WechatTempateEnum;
 import co.yixiang.yshop.module.message.mq.producer.WeixinNoticeProducer;
 import co.yixiang.yshop.module.message.redismq.msg.OrderMsg;
@@ -124,6 +126,8 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
     private AsyncStoreOrderService asyncStoreOrderService;
     @Resource
     private MerchantDetailsService merchantDetailsService;
+    @Resource
+    private BalanceChangeNoticeApi balanceChangeNoticeApi;
 
     private static final String LOCK_KEY = "cart:check:stock:lock";
     private static final String STOCK_LOCK_KEY = "cart:do:stock:lock";
@@ -504,6 +508,21 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
         if(BillDetailEnum.TYPE_1.getValue().equals(userBillDO.getType())){
                 //充值
                 userService.incMoney(userBillDO.getUid(), userBillDO.getNumber());
+                BigDecimal balance = userBillDO.getBalance();
+                if (balance == null) {
+                    MemberUserDO rechargeUser = userService.getUser(userBillDO.getUid());
+                    balance = rechargeUser == null ? BigDecimal.ZERO : rechargeUser.getNowMoney();
+                }
+                balanceChangeNoticeApi.notifyBalanceChange(new BalanceChangeNoticeReqDTO()
+                        .setUserId(userBillDO.getUid())
+                        .setBizType("recharge")
+                        .setBizTitle("充值")
+                        .setChangeDirection(1)
+                        .setChangeAmount(userBillDO.getNumber())
+                        .setBalance(balance)
+                        .setReason(userBillDO.getMark())
+                        .setSourceId(userBillDO.getLinkId())
+                        .setChangeTime(LocalDateTime.now()));
             }
 
             return;
@@ -548,6 +567,22 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
                 BillDetailEnum.TYPE_3.getValue(),
                 orderInfo.getPayPrice().doubleValue(), userInfo.getNowMoney().doubleValue(),
                 payTypeMsg + orderInfo.getPayPrice() + "元购买商品");
+        if (PayTypeEnum.YUE.getValue().equals(payType)) {
+            String bizType = orderInfo.getMark() != null && orderInfo.getMark().startsWith("商家代客下单")
+                    ? "merchant_assisted_order_pay" : "order_pay";
+            String bizTitle = "merchant_assisted_order_pay".equals(bizType) ? "商家代客下单扣余额" : "余额支付";
+            balanceChangeNoticeApi.notifyBalanceChange(new BalanceChangeNoticeReqDTO()
+                    .setUserId(userInfo.getId())
+                    .setBizType(bizType)
+                    .setBizTitle(bizTitle)
+                    .setChangeDirection(0)
+                    .setChangeAmount(orderInfo.getPayPrice())
+                    .setBalance(userInfo.getNowMoney())
+                    .setReason(payTypeMsg + orderInfo.getPayPrice() + "元购买商品")
+                    .setOrderId(orderInfo.getOrderId())
+                    .setSourceId(String.valueOf(orderInfo.getId()))
+                    .setChangeTime(LocalDateTime.now()));
+        }
 
 
 

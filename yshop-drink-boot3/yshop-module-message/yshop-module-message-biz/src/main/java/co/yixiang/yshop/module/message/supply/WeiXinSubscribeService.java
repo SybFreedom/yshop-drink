@@ -14,8 +14,10 @@ import co.yixiang.yshop.module.member.dal.dataobject.user.MemberUserDO;
 import co.yixiang.yshop.module.member.service.user.MemberUserService;
 import co.yixiang.yshop.module.message.dal.dataobject.wechattemplate.WechatTemplateDO;
 import co.yixiang.yshop.module.message.enums.WechatTempateEnum;
+import co.yixiang.yshop.module.message.mq.message.WeixinNoticeMessage;
 import co.yixiang.yshop.module.message.service.wechattemplate.WechatTemplateService;
 import me.chanjar.weixin.common.error.WxErrorException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
@@ -32,6 +34,7 @@ import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.USER_USERN
 /**
  * 小程序订阅消息通知
  */
+@Slf4j
 @Service
 public class WeiXinSubscribeService {
 
@@ -163,6 +166,34 @@ public class WeiXinSubscribeService {
 
     }
 
+    /**
+     * 余额变动通知
+     *
+     * @param message 通知消息
+     * @return 是否发送
+     */
+    public boolean balanceChangeNotice(WeixinNoticeMessage message) {
+        String openid = this.getUserOpenid(message.getUid());
+        if (StrUtil.isBlank(openid)) {
+            log.info("[balanceChangeNotice][小程序订阅跳过][uid={}]", message.getUid());
+            return false;
+        }
+
+        String tempId = this.getEnabledTempId(WechatTempateEnum.BALANCE_CHANGE.getValue());
+        if (StrUtil.isBlank(tempId)) {
+            log.info("[balanceChangeNotice][小程序订阅模板未配置或已停用][uid={}]", message.getUid());
+            return false;
+        }
+
+        Map<String, String> map = new HashMap<>();
+        map.put("first", "您的会员余额发生变动，详情如下：");
+        map.put("keyword1", StrUtil.blankToDefault(message.getBizTitle(), "余额变动"));
+        map.put("keyword2", StrUtil.blankToDefault(message.getTime(), ""));
+        map.put("keyword3", this.buildAmountText(message));
+        map.put("remark", this.buildRemark(message));
+        return this.sendSubscribeMsg(openid, tempId, this.getBalancePage(message), map);
+    }
+
 
     /**
      * 构建小程序一次性订阅消息
@@ -172,7 +203,7 @@ public class WeiXinSubscribeService {
      * @param map map内容
      * @return String
      */
-    private void sendSubscribeMsg(String openId, String templateId, String page, Map<String,String> map){
+    private boolean sendSubscribeMsg(String openId, String templateId, String page, Map<String,String> map){
         WxMaSubscribeMessage wxMaSubscribeMessage = WxMaSubscribeMessage.builder()
                 .toUser(openId)
                 .templateId(templateId)
@@ -182,8 +213,10 @@ public class WeiXinSubscribeService {
        // WxMaService wxMaService = WxMaConfiguration.getWxMaService();
         try {
             wxMaService.getMsgService().sendSubscribeMsg(wxMaSubscribeMessage);
+            return true;
         } catch (WxErrorException e) {
-            e.printStackTrace();
+            log.error("[sendSubscribeMsg][发送失败][openId={}]", openId, e);
+            return false;
         }
     }
 
@@ -207,6 +240,21 @@ public class WeiXinSubscribeService {
         return yxWechatTemplate.getTempid();
     }
 
+    @TenantIgnore
+    private String getEnabledTempId(String key) {
+        WechatTemplateDO yxWechatTemplate = wechatTemplateService.lambdaQuery()
+                .eq(WechatTemplateDO::getType, "subscribe")
+                .eq(WechatTemplateDO::getTempkey, key)
+                .one();
+        if (yxWechatTemplate == null) {
+            return "";
+        }
+        if (ShopCommonEnum.IS_STATUS_0.getValue().equals(yxWechatTemplate.getStatus())) {
+            return "";
+        }
+        return yxWechatTemplate.getTempid();
+    }
+
 
     /**
      * 获取openid
@@ -224,5 +272,29 @@ public class WeiXinSubscribeService {
         }
         return yxUser.getRoutineOpenid();
 
+    }
+
+    private String buildAmountText(WeixinNoticeMessage message) {
+        String prefix = ObjUtil.equals(message.getChangeDirection(), 1) ? "+" : "-";
+        return prefix + StrUtil.blankToDefault(message.getChangeAmount(), "0") + "元";
+    }
+
+    private String buildRemark(WeixinNoticeMessage message) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("变动后余额：").append(StrUtil.blankToDefault(message.getBalanceAmount(), "0")).append("元");
+        if (StrUtil.isNotBlank(message.getReason())) {
+            builder.append("；").append(message.getReason());
+        }
+        if (StrUtil.isNotBlank(message.getOrderId())) {
+            builder.append("；订单号：").append(message.getOrderId());
+        }
+        return builder.toString();
+    }
+
+    private String getBalancePage(WeixinNoticeMessage message) {
+        if (StrUtil.isNotBlank(message.getOrderId())) {
+            return "/pages/components/pages/orders/detail?id=" + message.getOrderId();
+        }
+        return "/pages/components/pages/balance/bill?cate=0";
     }
 }

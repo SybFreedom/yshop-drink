@@ -33,6 +33,7 @@ export const workspaceConfig = {
       '/pages/components/pages/login/logout',
       '/pages/components/pages/merchant/customers',
       '/pages/components/pages/merchant/customer-detail',
+      '/pages/components/pages/merchant/customer-assisted-order',
       '/pages/components/pages/merchant/customer-bills',
       '/pages/components/pages/merchant/customer-balance',
       '/pages/components/pages/merchant/customer-orders',

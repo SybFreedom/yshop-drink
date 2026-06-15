@@ -165,6 +165,13 @@
 					"navigationBarBackgroundColor": "#ffffff"
 				}
 			}, {
+				"path": "pages/merchant/customer-assisted-order",
+				"style": {
+					"navigationBarTitleText": "代客下单",
+					"navigationBarTextStyle": "black",
+					"navigationBarBackgroundColor": "#ffffff"
+				}
+			}, {
 				"path": "pages/merchant/customer-bills",
 				"style": {
 					"navigationBarTitleText": "余额流水",

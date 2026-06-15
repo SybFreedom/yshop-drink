@@ -39,6 +39,9 @@ public class WeixinNoticeConsumer extends AbstractRedisStreamMessageListener<Wei
             } else if(WechatTempateEnum.REFUND_SUCCESS.getValue().equals(message.getTempkey())){
                 weixinTemplateService.refundSuccessNotice("您的订单退款申请被通过，钱款将很快还至您的支付账户。",
                         message.getOrderId(),message.getDeliveryName(),message.getUid(),message.getTime());
+            } else if (WechatTempateEnum.BALANCE_CHANGE.getValue().equals(message.getTempkey())) {
+                boolean sent = weixinTemplateService.balanceChangeNotice(message);
+                log.info("[onMessage][公众号余额通知处理完成][uid={}, sent={}]", message.getUid(), sent);
             }
 
         }else if(WechatTempateEnum.SUBSCRIBE.getValue().equals(message.getType())){
@@ -52,6 +55,9 @@ public class WeixinNoticeConsumer extends AbstractRedisStreamMessageListener<Wei
             } else if(WechatTempateEnum.REFUND_SUCCESS.getValue().equals(message.getTempkey())){
                 weiXinSubscribeService.refundSuccessNotice(message.getOrderId(),message.getDeliveryName(),
                         message.getUid(),message.getTime());
+            } else if (WechatTempateEnum.BALANCE_CHANGE.getValue().equals(message.getTempkey())) {
+                boolean sent = weiXinSubscribeService.balanceChangeNotice(message);
+                log.info("[onMessage][小程序余额通知处理完成][uid={}, sent={}]", message.getUid(), sent);
             }
         }
 

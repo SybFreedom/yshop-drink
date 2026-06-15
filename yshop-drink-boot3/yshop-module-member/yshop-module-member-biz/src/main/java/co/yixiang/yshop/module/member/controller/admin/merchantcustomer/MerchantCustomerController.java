@@ -6,6 +6,7 @@ import co.yixiang.yshop.module.member.controller.admin.merchantcustomer.vo.*;
 import co.yixiang.yshop.module.member.controller.admin.userbill.vo.UserBillRespVO;
 import co.yixiang.yshop.module.member.service.merchantcustomer.MerchantCustomerService;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.StoreOrderRespVO;
+import co.yixiang.yshop.module.product.controller.app.category.vo.AppCategoryRespVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,6 +14,8 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 
@@ -51,6 +54,12 @@ public class MerchantCustomerController {
         return success(true);
     }
 
+    @GetMapping("/goods-list")
+    @Operation(summary = "获得商家移动端代客下单商品列表")
+    public CommonResult<List<AppCategoryRespVO>> getMerchantCustomerGoodsList(@Valid MerchantCustomerGoodsReqVO reqVO) {
+        return success(merchantCustomerService.getMerchantCustomerGoodsList(reqVO));
+    }
+
     @GetMapping("/order-page")
     @Operation(summary = "获得商家移动端顾客订单分页")
     public CommonResult<PageResult<StoreOrderRespVO>> getMerchantCustomerOrderPage(@Valid MerchantCustomerOrderPageReqVO reqVO) {
@@ -62,5 +71,12 @@ public class MerchantCustomerController {
     public CommonResult<StoreOrderRespVO> getMerchantCustomerOrder(
             @RequestParam("id") @Parameter(description = "订单ID", required = true) Long id) {
         return success(merchantCustomerService.getMerchantCustomerOrder(id));
+    }
+
+    @PostMapping("/assisted-order")
+    @Operation(summary = "创建商家移动端代客余额订单")
+    public CommonResult<StoreOrderRespVO> createMerchantCustomerOrder(
+            @RequestBody @Valid MerchantCustomerCreateOrderReqVO reqVO) {
+        return success(merchantCustomerService.createMerchantCustomerOrder(reqVO));
     }
 }

@@ -18,6 +18,8 @@ import co.yixiang.yshop.module.member.dal.mysql.user.MemberUserMapper;
 import co.yixiang.yshop.module.member.enums.BillDetailEnum;
 import co.yixiang.yshop.module.member.service.user.MemberUserService;
 import co.yixiang.yshop.module.member.service.userbill.UserBillService;
+import co.yixiang.yshop.module.message.api.balance.BalanceChangeNoticeApi;
+import co.yixiang.yshop.module.message.api.balance.dto.BalanceChangeNoticeReqDTO;
 import co.yixiang.yshop.module.message.mq.producer.WeixinNoticeProducer;
 import co.yixiang.yshop.module.message.redismq.msg.OrderMsg;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.*;
@@ -89,6 +91,8 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     private AppStoreProductService appStoreProductService;
     @Resource
     private PayServiceManager manager;
+    @Resource
+    private BalanceChangeNoticeApi balanceChangeNoticeApi;
 
     @Resource
     private AsyncStoreOrderService asyncStoreOrderService;
@@ -348,6 +352,19 @@ public class StoreOrderServiceImpl implements StoreOrderService {
                 price.doubleValue(),
                 balance.doubleValue(),
                 "订单退款到余额" + price + "元", storeOrderDO.getId().toString(),orderSn);
+        if (PayTypeEnum.YUE.getValue().equals(storeOrderDO.getPayType())) {
+            balanceChangeNoticeApi.notifyBalanceChange(new BalanceChangeNoticeReqDTO()
+                    .setUserId(storeOrderDO.getUid())
+                    .setBizType("order_refund")
+                    .setBizTitle("订单退款到余额")
+                    .setChangeDirection(1)
+                    .setChangeAmount(price)
+                    .setBalance(balance)
+                    .setReason("订单退款到余额" + price + "元")
+                    .setOrderId(storeOrderDO.getOrderId())
+                    .setSourceId(orderSn)
+                    .setChangeTime(LocalDateTime.now()));
+        }
         storeOrderStatusService.create(storeOrderDO.getUid(), storeOrderDO.getId(),
                 OrderLogEnum.REFUND_ORDER_SUCCESS.getValue(), "退款给用户：" + price + "元");
 

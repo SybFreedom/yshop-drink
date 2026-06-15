@@ -22,6 +22,7 @@ public enum WechatTempateEnum {
     DELIVERY_SUCCESS("delivery_success","发货成功通知"),
     REFUND_SUCCESS("refund_success","退款成功通知"),
     RECHARGE_SUCCESS("recharge_success","充值成功通知"),
+    BALANCE_CHANGE("balance_change","余额变动通知"),
     TEMPLATES("template","公众号模板消息"),
     SUBSCRIBE("subscribe","小程序订阅消息");
 

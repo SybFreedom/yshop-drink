@@ -27,4 +27,23 @@ public class WeixinNoticeProducer {
                 .setId(id).setNumberId(numberId).setProductName(productName).setShopName(shopName);
         redisMQTemplate.send(weixinNoticeMessage);
     }
+
+    public void sendBalanceChangeMessage(Long uid, String type, String bizType, String bizTitle,
+                                         Integer changeDirection, String changeAmount, String balanceAmount,
+                                         String time, String reason, String orderId, String sourceId) {
+        WeixinNoticeMessage weixinNoticeMessage = new WeixinNoticeMessage()
+                .setTempkey("balance_change")
+                .setType(type)
+                .setUid(uid)
+                .setBizType(bizType)
+                .setBizTitle(bizTitle)
+                .setChangeDirection(changeDirection)
+                .setChangeAmount(changeAmount)
+                .setBalanceAmount(balanceAmount)
+                .setTime(time)
+                .setReason(reason)
+                .setOrderId(orderId)
+                .setSourceId(sourceId);
+        redisMQTemplate.send(weixinNoticeMessage);
+    }
 }
